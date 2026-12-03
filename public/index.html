@@ -277,22 +277,51 @@
     <section class="data-section card-glow" aria-label="Activity Data Explorer">
       <div class="panel-header-actions">
         <h3 class="panel-title">Activity Ledger <button class="section-help-btn" data-section="ledger" title="View report details & data source">ⓘ</button></h3>
-        <div class="actions-group">
-          <!-- Search -->
-          <div class="search-box">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="tableSearch" placeholder="Search subject or notes...">
-          </div>
-          <!-- Exclusion Filter -->
-          <div class="search-box exclude-box">
-            <span class="search-icon">🚫</span>
-            <input type="text" id="tableExclude" placeholder="Exclude phrase..." value="Check-In" title="Exclude activities matching this phrase">
-          </div>
-          <!-- Export Button -->
-          <button id="exportCsvBtn" class="btn btn-secondary">
-            <span>📥</span> Export CSV
-          </button>
+        <!-- Ledger Date Filters -->
+        <div class="chart-date-filters">
+          <select id="ledgerPreset" class="filter-select date-preset-select" aria-label="Relative Time Preset">
+            <option value="custom">Custom Range</option>
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+            <option value="tomorrow">Tomorrow</option>
+            <option value="this_week">This Week</option>
+            <option value="last_week">Last Week</option>
+            <option value="next_week">Next Week</option>
+            <option value="this_month">This Month</option>
+            <option value="this_month_to_date">This Month (To Date)</option>
+            <option value="last_month">Last Month</option>
+            <option value="next_month">Next Month</option>
+            <option value="this_quarter">This Quarter</option>
+            <option value="last_quarter">Last Quarter</option>
+            <option value="next_quarter">Next Quarter</option>
+            <option value="this_year">This Year</option>
+            <option value="this_year_to_date">This Year (To Date)</option>
+            <option value="last_year">Last Year</option>
+            <option value="next_year">Next Year</option>
+          </select>
+          <label for="ledgerAfter">From</label>
+          <input type="date" id="ledgerAfter" class="date-input" aria-label="Ledger From Date">
+          <label for="ledgerBefore">To</label>
+          <input type="date" id="ledgerBefore" class="date-input" aria-label="Ledger To Date">
+          <button id="applyLedgerFilter" class="btn btn-filter">Apply</button>
+          <button id="clearLedgerFilter" class="btn btn-filter-clear">All Time</button>
         </div>
+      </div>
+      <div class="actions-group">
+        <!-- Search -->
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="tableSearch" placeholder="Search subject or notes...">
+        </div>
+        <!-- Exclusion Filter -->
+        <div class="search-box exclude-box">
+          <span class="search-icon">🚫</span>
+          <input type="text" id="tableExclude" placeholder="Exclude phrase..." value="Check-In" title="Exclude activities matching this phrase">
+        </div>
+        <!-- Export Button -->
+        <button id="exportCsvBtn" class="btn btn-secondary">
+          <span>📥</span> Export CSV
+        </button>
       </div>
 
       <!-- Table Container -->
@@ -438,7 +467,7 @@
       <div class="modal-header">
         <div class="info-header-title">
           <h4>Neon CRM Intelligence</h4>
-          <span class="version-badge">v1.8.2</span>
+          <span class="version-badge">v1.9.0</span>
         </div>
         <button id="closeInfoModalBtn" class="modal-close-btn" aria-label="Close info modal">×</button>
       </div>
@@ -463,6 +492,17 @@
             <h5 class="changelog-title">📋 Version History & Changelog</h5>
 
             <div class="changelog-item">
+              <div class="changelog-version">
+                <span class="version-tag">v1.9.0</span>
+                <span class="release-date">July 2026</span>
+              </div>
+              <ul class="changelog-list">
+                <li>📅 Added <b>date picker</b> to the Activity Ledger with full preset support (This Month, This Year To Date, etc.).</li>
+                <li>🌐 Global Date Picker now also applies to the Activity Ledger — one click filters all charts and the ledger simultaneously.</li>
+              </ul>
+            </div>
+
+            <div class="changelog-item" style="margin-top: 1.25rem;">
               <div class="changelog-version">
                 <span class="version-tag">v1.8.2</span>
                 <span class="release-date">July 2026</span>

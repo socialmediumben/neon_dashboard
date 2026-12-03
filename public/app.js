@@ -95,6 +95,10 @@ const currentPageNum = document.getElementById('currentPageNum');
 const prevPageBtn = document.getElementById('prevPageBtn');
 const nextPageBtn = document.getElementById('nextPageBtn');
 
+// Ledger date filter elements (resolved after DOMContentLoaded since they're inside the section)
+let ledgerAfterEl = null;
+let ledgerBeforeEl = null;
+
 const neonConfigForm = document.getElementById('neonConfigForm');
 const emailConfigForm = document.getElementById('emailConfigForm');
 const sendTestEmailBtn = document.getElementById('sendTestEmailBtn');
@@ -119,7 +123,7 @@ const toastContainer = document.getElementById('toastContainer');
 
 // Initialize Application
 document.addEventListener('DOMContentLoaded', () => {
-  console.log('🚀 [Neon CRM Dashboard v1.8.2] App initializing...');
+  console.log('🚀 [Neon CRM Dashboard v1.9.0] App initializing...');
   dowStateMap = loadDowStateMap();
   staffStateMap = loadStaffStateMap();
   clubStateMap = loadClubStateMap();
@@ -127,6 +131,9 @@ document.addEventListener('DOMContentLoaded', () => {
   setupInfoModal();
   setupSectionHelpModals();
   setupTabs();
+  // Resolve ledger date elements after DOM is ready
+  ledgerAfterEl = document.getElementById('ledgerAfter');
+  ledgerBeforeEl = document.getElementById('ledgerBefore');
   setupEventListeners();
   setupChartFilters();
   setupGlobalDateFilters();
@@ -684,6 +691,18 @@ function setupChartFilters() {
     if (preset) preset.value = 'custom';
     renderClubCheckinsChart();
   });
+
+  // Activity Ledger date filters
+  bindPresetAndInputs('ledgerPreset', 'ledgerAfter', 'ledgerBefore', () => { currentPage = 1; filterAndRenderTable(); });
+  document.getElementById('applyLedgerFilter').addEventListener('click', () => { currentPage = 1; filterAndRenderTable(); });
+  document.getElementById('clearLedgerFilter').addEventListener('click', () => {
+    document.getElementById('ledgerAfter').value = '';
+    document.getElementById('ledgerBefore').value = '';
+    const preset = document.getElementById('ledgerPreset');
+    if (preset) preset.value = 'custom';
+    currentPage = 1;
+    filterAndRenderTable();
+  });
 }
 
 // ─── Global Date Range Filter Setup ─────────────────────────────────────────
@@ -718,10 +737,20 @@ function applyGlobalDatesToAllCharts() {
     if (presetEl) presetEl.value = gPreset;
   });
 
+  // Also apply to Activity Ledger
+  const ledgerAfterInput = document.getElementById('ledgerAfter');
+  const ledgerBeforeInput = document.getElementById('ledgerBefore');
+  const ledgerPresetInput = document.getElementById('ledgerPreset');
+  if (ledgerAfterInput) ledgerAfterInput.value = gAfter;
+  if (ledgerBeforeInput) ledgerBeforeInput.value = gBefore;
+  if (ledgerPresetInput) ledgerPresetInput.value = gPreset;
+
   loadEventsChart();
   renderCheckinsChart();
   renderStaffChart();
   renderClubCheckinsChart();
+  currentPage = 1;
+  filterAndRenderTable();
   showToast('Applied global date range to all charts', 'success');
 }
 
@@ -742,10 +771,20 @@ function resetGlobalDatesAllCharts() {
     if (presetEl) presetEl.value = 'custom';
   });
 
+  // Also reset Activity Ledger
+  const ledgerAfterInput = document.getElementById('ledgerAfter');
+  const ledgerBeforeInput = document.getElementById('ledgerBefore');
+  const ledgerPresetInput = document.getElementById('ledgerPreset');
+  if (ledgerAfterInput) ledgerAfterInput.value = '';
+  if (ledgerBeforeInput) ledgerBeforeInput.value = '';
+  if (ledgerPresetInput) ledgerPresetInput.value = 'custom';
+
   loadEventsChart();
   renderCheckinsChart();
   renderStaffChart();
   renderClubCheckinsChart();
+  currentPage = 1;
+  filterAndRenderTable();
   showToast('Reset date range to All Time', 'info');
 }
 
@@ -1961,6 +2000,8 @@ function filterAndRenderTable() {
   const typeVal = filterType ? filterType.value : '';
   const memberIdVal = filterMemberId ? filterMemberId.value : '';
   const assignedToVal = filterAssignedTo ? filterAssignedTo.value : '';
+  const dateAfterVal = document.getElementById('ledgerAfter') ? document.getElementById('ledgerAfter').value : '';
+  const dateBeforeVal = document.getElementById('ledgerBefore') ? document.getElementById('ledgerBefore').value : '';
 
   filteredActivities = activities.filter(a => {
     const subjectLower = (a['Activity Subject'] || '').toLowerCase();
@@ -1992,7 +2033,12 @@ function filterAndRenderTable() {
     // Assigned To match
     const assignedToMatch = !assignedToVal || extractStaffNames(a['Created By']).includes(assignedToVal);
 
-    return searchMatch && statusMatch && priorityMatch && typeMatch && memberIdMatch && assignedToMatch;
+    // Date range match
+    const actDate = a['Activity Date'] || '';
+    const dateAfterMatch = !dateAfterVal || actDate >= dateAfterVal;
+    const dateBeforeMatch = !dateBeforeVal || actDate <= dateBeforeVal;
+
+    return searchMatch && statusMatch && priorityMatch && typeMatch && memberIdMatch && assignedToMatch && dateAfterMatch && dateBeforeMatch;
   });
 
   // Sort
